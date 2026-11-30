@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6F4E37" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="План и День" />
+  <title>План и День — МБ_422</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #17110D;
+      --bg-elev: #211813;
+      --surface: #2B2019;
+      --surface-2: #3A2B22;
+      --text: #F6EFE7;
+      --text-muted: #B9A28E;
+      --accent: #D6A476;
+      --accent-soft: #3D2C20;
+      --accent-text: #1A120D;
+      --border: #3F3026;
+      --success: #63BA86;
+      --warn: #E09145;
+      --danger: #E06666;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --dock-height: 68px;
+    }
+
+    [data-theme="espresso-amber"] {
+      --bg: #17110D;
+      --bg-elev: #211813;
+      --surface: #2B2019;
+      --surface-2: #3A2B22;
+      --text: #F6EFE7;
+      --text-muted: #B9A28E;
+      --accent: #D6A476;
+      --accent-soft: #3D2C20;
+      --accent-text: #1A120D;
+      --border: #3F3026;
+      --success: #63BA86;
+      --warn: #E09145;
+      --danger: #E06666;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="warm-latte"] {
+      --bg: #F7F1EA;
+      --bg-elev: #FFFFFF;
+      --surface: #EFE6DC;
+      --surface-2: #E4D7C8;
+      --text: #271A12;
+      --text-muted: #765E4C;
+      --accent: #8E5B36;
+      --accent-soft: #E8D5C3;
+      --accent-text: #FFFFFF;
+      --border: #DECBB8;
+      --success: #2F7A4E;
+      --warn: #A85B1E;
+      --danger: #A63636;
+      --shadow: 0 6px 20px rgba(39, 26, 18, 0.08);
+    }
+
+    [data-theme="pastel-peach"] {
+      --bg: #FBF4EE;
+      --bg-elev: #FFFFFF;
+      --surface: #F4E6DC;
+      --surface-2: #E6E2F5;
+      --text: #272230;
+      --text-muted: #6F677D;
+      --accent: #7D74B8;
+      --accent-soft: #E7E3F7;
+      --accent-text: #FFFFFF;
+      --border: #E5D8CE;
+      --success: #2F7A4E;
+      --warn: #B87A3D;
+      --danger: #B34545;
+      --shadow: 0 6px 20px rgba(65, 55, 85, 0.08);
+    }
+
+    [data-theme="slate-teal"] {
+      --bg: #112126;
+      --bg-elev: #192F36;
+      --surface: #213C44;
+      --surface-2: #2D4E58;
+      --text: #EEF5F6;
+      --text-muted: #9EB7BE;
+      --accent: #5C8D94;
+      --accent-soft: #26434B;
+      --accent-text: #FFFFFF;
+      --border: #2C4A53;
+      --success: #58B37C;
+      --warn: #DF9A4E;
+      --danger: #DF6B6B;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 14px 14px calc(var(--dock-height) + env(safe-area-inset-bottom, 12px) + 24px);
+    }
+
+    .top-greeting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .greeting-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .greeting-text {
+      min-width: 0;
+    }
+
+    .greeting-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .greeting-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:active, .btn:active, .chip:active, .day-pill:active, .dock-item:active {
+      transform: scale(0.97);
+    }
+
+    .day-header-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .day-title {
+      font-size: 28px;
+      line-height: 1.15;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .day-date-line {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .cal-square-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      min-height: 56px;
+    }
+
+    .day-pill .dow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: lowercase;
+    }
+
+    .day-pill .dnum {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .day-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .day-pill.active .dow {
+      color: var(--accent-text);
+      opacity: 0.9;
+    }
+
+    .day-pill.is-today:not(.active) {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input, .input, .textarea, .select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .search-input {
+      padding-left: 36px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .lesson-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .lesson-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lesson-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .lesson-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .lesson-time {
+      text-align: right;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .lesson-time .end {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .btn {
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .scroll-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .day-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ring-wrap {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .ring-inner {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--bg-elev);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .slot-card.done {
+      opacity: 0.72;
+    }
+
+    .slot-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slot-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-weight: 800;
+    }
+
+    .slot-check.checked {
+      background: var(--accent);
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--text-muted);
+      background: var(--bg-elev);
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      margin-bottom: 12px;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .dock-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .dock-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 6px 4px;
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dock-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.cal-layer {
+      z-index: 100;
+      align-items: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-day.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .cal-day.muted {
+      opacity: 0.35;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 12px) + 14px);
+      transform: translateX(-50%);
+      z-index: 120;
+      width: calc(100% - 28px);
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .theme-opt {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .theme-opt.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+
+    .audit-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      margin-top: 10px;
+    }
+
+    .date-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app"></div>
+
+  <nav class="bottom-dock" aria-label="Навигация">
+    <div class="dock-inner">
+      <button class="dock-item active" data-tab="pairs" onclick="switchTab('pairs')">
+        <span>🎓</span>
+        <span>Пары</span>
+      </button>
+      <button class="dock-item" data-tab="day" onclick="switchTab('day')">
+        <span>☀️</span>
+        <span>День</span>
+      </button>
+      <button class="dock-item" data-tab="tasks" onclick="switchTab('tasks')">
+        <span>✅</span>
+        <span>Задачи</span>
+      </button>
+      <button class="dock-item" data-tab="profile" onclick="switchTab('profile')">
+        <span>👤</span>
+        <span>Профиль</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="handleBackdropClick(event)">
+    <div class="modal-sheet" id="modalSheet" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <div class="modal-backdrop cal-layer" id="calBackdrop" onclick="closeCalendarPicker()">
+    <div class="modal-sheet" id="calSheet" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.json" style="display:none" onchange="handleFileSelected(event)" />
+
+  <script>
+    const STORAGE_KEY = 'plan_i_den_state_mb422_v1';
+    const REF_LOWER_MONDAY = '2026-11-30';
+
+    const EMBEDDED_SEED = {"group": "МБ_422", "groups": ["МБ_422"], "lessons": [{"group": "МБ_422", "dow": 1, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "upper", "subject": "пр.Организационное поведение", "teacher": "доц.МОРОЗОВА А.И.", "room": "913"}, {"group": "МБ_422", "dow": 1, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "upper", "subject": "лек.Деловые коммуникации", "teacher": "доц.НЕКРАСОВА В.В.", "room": "118"}, {"group": "МБ_422", "dow": 1, "timeStart": "13:30", "timeEnd": "14:50", "weekType": "upper", "subject": "пр.Деловые коммуникации", "teacher": "пр.КУРАЯН К.А.", "room": "708"}, {"group": "МБ_422", "dow": 2, "timeStart": "08:30", "timeEnd": "09:50", "weekType": "lower", "subject": "пр.Внешняя среда бизнеса", "teacher": "ст.пр.МЕЛИХОВА Б.С.", "room": "617"}, {"group": "МБ_422", "dow": 2, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "upper", "subject": "лек.Основы правового регулирования управленческой деятельности", "teacher": "ст.пр.БОРИСЕНКО Л.В.", "room": "120"}, {"group": "МБ_422", "dow": 2, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "lower", "subject": "пр.Философия", "teacher": "доц.ИВАНОВА Л.Л.", "room": "619"}, {"group": "МБ_422", "dow": 2, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "upper", "subject": "лек.Философия", "teacher": "доц.ИВАНОВА Л.Л.", "room": "219"}, {"group": "МБ_422", "dow": 2, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "lower", "subject": "лек.Философия", "teacher": "доц.ИВАНОВА Л.Л.", "room": "219"}, {"group": "МБ_422", "dow": 2, "timeStart": "13:30", "timeEnd": "14:50", "weekType": "upper", "subject": "Элективные дисциплины по физической культуре и спорту: атлетическая гимнастика", "teacher": "", "room": "Сп.зал"}, {"group": "МБ_422", "dow": 2, "timeStart": "13:30", "timeEnd": "14:50", "weekType": "lower", "subject": "Элективные дисциплины по физической культуре и спорту: атлетическая гимнастика", "teacher": "", "room": "Сп.зал"}, {"group": "МБ_422", "dow": 3, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "upper", "subject": "пр.Философия", "teacher": "доц.ИВАНОВА Л.Л.", "room": "716"}, {"group": "МБ_422", "dow": 3, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "lower", "subject": "пр.Основы правового регулирования управленческой деятельности", "teacher": "ст.пр.БОРИСЕНКО Л.В.", "room": "716"}, {"group": "МБ_422", "dow": 3, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "lower", "subject": "", "teacher": "ст.пр.ЕРЕМЕНКО Н.Н.", "room": "407"}, {"group": "МБ_422", "dow": 3, "timeStart": "13:30", "timeEnd": "14:50", "weekType": "upper", "subject": "пр.Учет и анализ", "teacher": "доц.ТОКМАЧЕВА Н.В.", "room": "716"}, {"group": "МБ_422", "dow": 3, "timeStart": "13:30", "timeEnd": "14:50", "weekType": "lower", "subject": "пр.Учет и анализ", "teacher": "доц.ТОКМАЧЕВА Н.В.", "room": "604"}, {"group": "МБ_422", "dow": 4, "timeStart": "08:30", "timeEnd": "09:50", "weekType": "lower", "subject": "лек.Организационное поведение", "teacher": "доц.МОРОЗОВА А.И.", "room": "221"}, {"group": "МБ_422", "dow": 4, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "lower", "subject": "лек.Внешняя среда бизнеса", "teacher": "ст.пр.МЕЛИХОВА Б.С.", "room": "221"}, {"group": "МБ_422", "dow": 4, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "lower", "subject": "пр.Деловые коммуникации", "teacher": "пр.КУРАЯН К.А.", "room": "516"}, {"group": "МБ_422", "dow": 5, "timeStart": "08:30", "timeEnd": "09:50", "weekType": "upper", "subject": "пр.Иностранный язык (английский)", "teacher": "пр.ОРЕШКОВА М.В.", "room": "908"}, {"group": "МБ_422", "dow": 5, "timeStart": "08:30", "timeEnd": "09:50", "weekType": "lower", "subject": "пр.Иностранный язык (английский)", "teacher": "пр.ОРЕШКОВА М.В.", "room": "908"}, {"group": "МБ_422", "dow": 5, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "upper", "subject": "пр.Иностранный язык (английский)", "teacher": "пр.ОРЕШКОВА М.В.", "room": "908"}, {"group": "МБ_422", "dow": 5, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "lower", "subject": "пр.Иностранный язык (английский)", "teacher": "пр.ОРЕШКОВА М.В.", "room": "908"}, {"group": "МБ_422", "dow": 5, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "upper", "subject": "лек.Введение в профессиональную деятельность профиля \"Проектный менеджмент\"", "teacher": "доц.НЕКРАСОВА В.В.", "room": "220"}, {"group": "МБ_422", "dow": 5, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "lower", "subject": "лек.Введение в профессиональную деятельность профиля \"Проектный менеджмент\"", "teacher": "доц.НЕКРАСОВА В.В.", "room": "220"}, {"group": "МБ_422", "dow": 5, "timeStart": "15:10", "timeEnd": "16:30", "weekType": "upper", "subject": "Элективные дисциплины по физической культуре и спорту: атлетическая гимнастика", "teacher": "", "room": "Сп.зал"}, {"group": "МБ_422", "dow": 5, "timeStart": "15:10", "timeEnd": "16:30", "weekType": "lower", "subject": "Элективные дисциплины по физической культуре и спорту: атлетическая гимнастика", "teacher": "", "room": "Сп.зал"}, {"group": "МБ_422", "dow": 6, "timeStart": "10:00", "timeEnd": "11:20", "weekType": "upper", "subject": "лек.Учет и анализ", "teacher": "доц.ТОКМАЧЕВА Н.В.", "room": "219"}, {"group": "МБ_422", "dow": 6, "timeStart": "11:40", "timeEnd": "13:00", "weekType": "upper", "subject": "лек.Учет и анализ", "teacher": "доц.ТОКМАЧЕВА Н.В.", "room": "219"}], "tasks": [{"id": "task-1", "num": 1, "title": "Прорешать 26 задач по учёту и анализу", "plan": "Учебный план", "deadline": "до 06.12 (вс)", "readyDate": "05.12 (сб)", "hours": 3.0, "daysLabel": "04.12 (Пт), 05.12 (Сб)", "status": "Не начато"}, {"id": "task-2", "num": 2, "title": "Тема по английскому", "plan": "Учебный план", "deadline": "до 27.11 (пт)", "readyDate": "26.11 (чт)", "hours": 1.5, "daysLabel": "26.11 (Чт)", "status": "Готово"}, {"id": "task-3", "num": 3, "title": "Черновик работы с Надей и выбор темы", "plan": "Учебный план", "deadline": "до 01.12 (вт)", "readyDate": "30.11 (пн)", "hours": 1.2, "daysLabel": "30.11 (Пн)", "status": "Не начато"}, {"id": "task-5", "num": 5, "title": "Лекции по внешней среде бизнеса", "plan": "Учебный план", "deadline": "до 01.12 (вт)", "readyDate": "30.11 (пн)", "hours": 1.3, "daysLabel": "30.11 (Пн)", "status": "Не начато"}, {"id": "task-6", "num": 6, "title": "Анализ по деловым коммуникациям (вступление в должность; проблемы до 30; требования/ожидания; коллектив, стратегия 1-го дня) — сдать лично и в ЛС Куроянке", "plan": "Учебный план", "deadline": "до 03.12 (чт)", "readyDate": "01.12 (вт)", "hours": 1.5, "daysLabel": "01.12 (Вт)", "status": "Не начато"}, {"id": "task-7", "num": 7, "title": "Конспекты по организационному поведению", "plan": "Учебный план", "deadline": "до 07.12 (пн)", "readyDate": "06.12 (вс)", "hours": 3.0, "daysLabel": "03.12 (Чт), 04.12 (Пт), 06.12 (Вс)", "status": "Не начато"}, {"id": "task-8", "num": 8, "title": "Кейсы по философии", "plan": "Учебный план", "deadline": "до 14.12 (пн)", "readyDate": "13.12 (вс)", "hours": 2.5, "daysLabel": "13.12 (Вс)", "status": "Не начато"}, {"id": "task-9", "num": 9, "title": "Кейсы по правовому регулированию", "plan": "Учебный план", "deadline": "до 16.12 (ср)", "readyDate": "15.12 (вт)", "hours": 4.0, "daysLabel": "09.12 (Ср), 10.12 (Чт), 11.12 (Пт), 15.12 (Вт)", "status": "Не начато"}, {"id": "task-10", "num": 10, "title": "Файл по работе (выписать всё, понять чего не хватает; перенесено из-за флешки)", "plan": "Учебный план", "deadline": "до 02.12 (ср, до концерта)", "readyDate": "02.12 (ср)", "hours": 1.5, "daysLabel": "02.12 (Ср)", "status": "В процессе"}, {"id": "task-11", "num": 11, "title": "Английский в СДО (закрыть пораньше)", "plan": "Учебный план", "deadline": "до 20.12 (вс)", "readyDate": "19.12 (сб)", "hours": 2.4, "daysLabel": "05.12 (Сб), 12.12 (Сб), 19.12 (Сб)", "status": "Не начато"}], "slots": [{"id": "slot-4", "date": "2026-11-30", "timeStart": "18:00", "timeEnd": "19:12", "title": "Черновик работы с Надей и выбор темы", "taskRef": "Задача №3", "note": "Подготовить черновик совместной работы с Надей и согласовать тему. Полностью готово вечером 30.11 (за день до дедлайна 01.12).", "deadline": "до 01.12 (вт)", "hours": 1.2, "status": "Не начато"}, {"id": "slot-5", "date": "2026-11-30", "timeStart": "19:15", "timeEnd": "20:33", "title": "Лекции по внешней среде бизнеса", "taskRef": "Задача №5", "note": "Проработать лекции по внешней среде бизнеса. Полностью готово вечером 30.11 (за день до дедлайна 01.12).", "deadline": "до 01.12 (вт)", "hours": 1.3, "status": "Не начато"}, {"id": "slot-6", "date": "2026-12-01", "timeStart": "18:00", "timeEnd": "19:30", "title": "Анализ по деловым коммуникациям (целиком, 1,5 ч)", "taskRef": "Задача №6", "note": "Единый блок 1,5 ч без растягивания: вступление в должность, проблемы до 30, требования/ожидания, коллектив и стратегия 1-го дня. Сдать лично и в ЛС Куроянке до 03.12 (чт).", "deadline": "до 03.12 (чт)", "hours": 1.5, "status": "Не начато"}, {"id": "slot-7", "date": "2026-12-02", "timeStart": "16:00", "timeEnd": "17:30", "title": "Выполнить файл по работе", "taskRef": "Задача №10", "note": "Единственное дело в день концерта (02.12): выписать всё по работе и понять, чего не хватает (перенесено из-за флешки). Далее — концерт, вечер свободен.", "deadline": "до 02.12 (до концерта)", "hours": 1.5, "status": "В процессе"}, {"id": "slot-8", "date": "2026-12-03", "timeStart": "13:00", "timeEnd": "14:00", "title": "Конспекты по организационному поведению (часть 1/3)", "taskRef": "Задача №7", "note": "Первый блок конспектов по организационному поведению (дедлайн задачи 07.12 пн, финальная готовность 06.12 вс).", "deadline": "до 07.12 (пн)", "hours": 1.0, "status": "Не начато"}, {"id": "slot-9", "date": "2026-12-04", "timeStart": "16:00", "timeEnd": "17:00", "title": "Конспекты по организационному поведению (часть 2/3)", "taskRef": "Задача №7", "note": "Второй блок конспектов по организационному поведению (дедлайн задачи 07.12 пн, финальная готовность 06.12 вс).", "deadline": "до 07.12 (пн)", "hours": 1.0, "status": "Не начато"}, {"id": "slot-10", "date": "2026-12-04", "timeStart": "17:00", "timeEnd": "18:30", "title": "Прорешать 26 задач по учёту и анализу (блок 1/2)", "taskRef": "Задача №1", "note": "Первый блок прорешивания 26 задач по учёту и анализу (1,5 ч из 3,0 ч; срок продлён до конца недели 06.12 вс, финальная готовность 05.12 сб).", "deadline": "до 06.12 (вс)", "hours": 1.5, "status": "Не начато"}, {"id": "slot-11", "date": "2026-12-05", "timeStart": "11:30", "timeEnd": "13:00", "title": "Прорешать 26 задач по учёту и анализу (блок 2/2)", "taskRef": "Задача №1", "note": "Завершить прорешивание всех 26 задач по учёту и анализу (1,5 ч из 3,0 ч). Полностью готово 05.12 (сб) — за день до дедлайна 06.12 (вс).", "deadline": "до 06.12 (вс)", "hours": 1.5, "status": "Не начато"}, {"id": "slot-12", "date": "2026-12-05", "timeStart": "13:15", "timeEnd": "14:03", "title": "Английский в СДО (блок 1/3)", "taskRef": "Задача №11", "note": "Первый блок заданий по английскому в СДО (закрываем пораньше, финальная готовность 19.12 сб за день до дедлайна 20.12).", "deadline": "до 20.12 (вс)", "hours": 0.8, "status": "Не начато"}, {"id": "slot-13", "date": "2026-12-06", "timeStart": "13:00", "timeEnd": "14:00", "title": "Конспекты по организационному поведению (часть 3/3)", "taskRef": "Задача №7", "note": "Финальный блок конспектов по организационному поведению. Полностью готово вечером 06.12 (за день до дедлайна 07.12 пн).", "deadline": "до 07.12 (пн)", "hours": 1.0, "status": "Не начато"}, {"id": "slot-14", "date": "2026-12-09", "timeStart": "18:00", "timeEnd": "19:00", "title": "Кейсы по правовому регулированию (часть 1/4)", "taskRef": "Задача №9", "note": "Первый блок кейсов по правовому регулированию (дедлайн 16.12 ср, финальная готовность 15.12 вт).", "deadline": "до 16.12 (ср)", "hours": 1.0, "status": "Не начато"}, {"id": "slot-15", "date": "2026-12-10", "timeStart": "13:00", "timeEnd": "14:00", "title": "Кейсы по правовому регулированию (часть 2/4)", "taskRef": "Задача №9", "note": "Второй блок кейсов по правовому регулированию (дедлайн 16.12 ср, финальная готовность 15.12 вт).", "deadline": "до 16.12 (ср)", "hours": 1.0, "status": "Не начато"}, {"id": "slot-16", "date": "2026-12-11", "timeStart": "17:00", "timeEnd": "18:00", "title": "Кейсы по правовому регулированию (часть 3/4)", "taskRef": "Задача №9", "note": "Третий блок кейсов по правовому регулированию (дедлайн 16.12 ср, финальная готовность 15.12 вт).", "deadline": "до 16.12 (ср)", "hours": 1.0, "status": "Не начато"}, {"id": "slot-17", "date": "2026-12-12", "timeStart": "13:00", "timeEnd": "13:48", "title": "Английский в СДО (блок 2/3)", "taskRef": "Задача №11", "note": "Второй блок заданий по английскому в СДО (закрываем пораньше, финальная готовность 19.12 сб за день до дедлайна 20.12).", "deadline": "до 20.12 (вс)", "hours": 0.8, "status": "Не начато"}, {"id": "slot-18", "date": "2026-12-13", "timeStart": "12:00", "timeEnd": "14:30", "title": "Кейсы по философии (целиком в один день, 2,5 ч)", "taskRef": "Задача №8", "note": "Кейсы по философии выполняются целиком в один день (2,5 ч без разбивки на разные дни). Полностью готово 13.12 (вс) — за день до дедлайна 14.12 (пн).", "deadline": "до 14.12 (пн)", "hours": 2.5, "status": "Не начато"}, {"id": "slot-19", "date": "2026-12-15", "timeStart": "18:00", "timeEnd": "19:00", "title": "Кейсы по правовому регулированию (часть 4/4)", "taskRef": "Задача №9", "note": "Финальный блок кейсов по правовому регулированию и проверка. Полностью готово вечером 15.12 (за день до дедлайна 16.12 ср).", "deadline": "до 16.12 (ср)", "hours": 1.0, "status": "Не начато"}, {"id": "slot-20", "date": "2026-12-19", "timeStart": "13:00", "timeEnd": "13:48", "title": "Английский в СДО (блок 3/3)", "taskRef": "Задача №11", "note": "Финальный блок заданий по английскому в СДО. Полностью готово вечером 19.12 (за день до дедлайна 20.12 вс).", "deadline": "до 20.12 (вс)", "hours": 0.8, "status": "Не начато"}]};
+
+    const THEMES = [
+      { id: 'espresso-amber', name: 'Тёмный эспрессо', swatch: '#D6A476', bgSwatch: '#17110D' },
+      { id: 'warm-latte', name: 'Тёплый латте', swatch: '#8E5B36', bgSwatch: '#F7F1EA' },
+      { id: 'pastel-peach', name: 'Пастельный крем', swatch: '#7D74B8', bgSwatch: '#FBF4EE' },
+      { id: 'slate-teal', name: 'Глубокий сланец', swatch: '#5C8D94', bgSwatch: '#112126' }
+    ];
+
+    const DOW_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+    const DOW_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+    const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+    function parseLocalDate(isoStr) {
+      if (!isoStr) return new Date();
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysIso(isoStr, deltaDays) {
+      const dt = parseLocalDate(isoStr);
+      dt.setDate(dt.getDate() + deltaDays);
+      return toIsoDate(dt);
+    }
+
+    function getMondayIso(isoStr) {
+      const dt = parseLocalDate(isoStr);
+      const day = dt.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      dt.setDate(dt.getDate() + diff);
+      return toIsoDate(dt);
+    }
+
+    function getWeekType(isoStr, refLowerMonday = REF_LOWER_MONDAY) {
+      const curMon = parseLocalDate(getMondayIso(isoStr));
+      const refMon = parseLocalDate(getMondayIso(refLowerMonday));
+      const diffWeeks = Math.round((curMon - refMon) / (7 * 24 * 3600 * 1000));
+      return Math.abs(diffWeeks) % 2 === 0 ? 'lower' : 'upper';
+    }
+
+    function formatRuDate(isoStr) {
+      const dt = parseLocalDate(isoStr);
+      return `${String(dt.getDate()).padStart(2, '0')} ${MONTHS_GEN[dt.getMonth()]}`;
+    }
+
+    function formatShortRuWithDow(isoStr) {
+      const dt = parseLocalDate(isoStr);
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      return `${dd}.${mm} (${DOW_SHORT[dt.getDay()]})`;
+    }
+
+    function parseFlexibleDate(rawStr, fallbackYear = 2026) {
+      if (!rawStr) return null;
+      const cleaned = String(rawStr).trim().replace(/\s*\([^)]*\)/g, '');
+      const mIso = cleaned.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+      if (mIso) {
+        return `${mIso[1]}-${String(mIso[2]).padStart(2, '0')}-${String(mIso[3]).padStart(2, '0')}`;
+      }
+      const mRu = cleaned.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?$/);
+      if (mRu) {
+        const d = String(mRu[1]).padStart(2, '0');
+        const m = String(mRu[2]).padStart(2, '0');
+        let y = fallbackYear;
+        if (mRu[3]) {
+          y = mRu[3].length === 2 ? 2000 + Number(mRu[3]) : Number(mRu[3]);
+        }
+        return `${y}-${m}-${d}`;
+      }
+      return null;
+    }
+
+    function parseHoursValue(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      if (!val) return 0;
+      const num = parseFloat(String(val).replace(',', '.').replace(/[^0-9.]/g, ''));
+      return isFinite(num) ? num : 0;
+    }
+
+    function normalizeTitleForMatch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\((?:часть\s*)?\d+\/\d+\)/gi, '')
+        .replace(/\(целиком[^)]*\)/gi, '')
+        .replace(/\(блок\s*\d+\/\d+\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extractTaskNumFromTag(tagStr) {
+      if (!tagStr) return null;
+      const m = String(tagStr).match(/№\s*(\d+)|задач[аеиу]?\s*№?\s*(\d+)/i);
+      const n = m ? Number(m[1] || m[2]) : null;
+      return n && !isNaN(n) ? n : null;
+    }
+
+    function buildSeedState() {
+      const refMon = REF_LOWER_MONDAY;
+      const tasks = (EMBEDDED_SEED.tasks || []).map((t, idx) => ({
+        id: t.id || `task-${idx + 1}`,
+        num: t.num || idx + 1,
+        title: t.title || '',
+        plan: t.plan || 'Учебный план',
+        deadline: t.deadline || '',
+        readyDate: t.readyDate || '',
+        hours: parseHoursValue(t.hours),
+        daysLabel: t.daysLabel || '',
+        status: t.status || 'Не начато'
+      }));
+
+      const taskByNum = new Map(tasks.map(t => [t.num, t]));
+      const slots = (EMBEDDED_SEED.slots || []).map((s, idx) => {
+        const tNum = extractTaskNumFromTag(s.taskRef);
+        const matchedTask = tNum ? taskByNum.get(tNum) : null;
+        return {
+          id: s.id || `slot-${idx + 1}`,
+          date: s.date,
+          timeStart: s.timeStart || '',
+          timeEnd: s.timeEnd || '',
+          title: s.title || '',
+          sourceTaskId: matchedTask ? matchedTask.id : null,
+          taskTag: matchedTask ? `Задача №${matchedTask.num}` : (s.taskRef || ''),
+          note: s.note || '',
+          deadline: s.deadline || '',
+          hours: parseHoursValue(s.hours),
+          status: s.status || 'Не начато'
+        };
+      });
+
+      const lessons = (EMBEDDED_SEED.lessons || [])
+        .filter(l => (l.group || 'МБ_422') === 'МБ_422')
+        .map((l, idx) => ({
+          id: `les-422-${idx + 1}`,
+          group: 'МБ_422',
+          dow: Number(l.dow),
+          timeStart: l.timeStart || '',
+          timeEnd: l.timeEnd || '',
+          weekType: l.weekType || 'both',
+          subject: l.subject || '',
+          teacher: l.teacher || '',
+          room: l.room || '',
+          dotDate: l.dotDate || null
+        }));
+
+      return {
+        activeTab: 'pairs',
+        selectedDate: '2026-11-30',
+        dayViewDate: '2026-11-30',
+        theme: 'espresso-amber',
+        refLowerMonday: refMon,
+        userName: '',
+        selectedGroup: 'МБ_422',
+        groups: ['МБ_422'],
+        searchQuery: '',
+        taskPlanFilter: 'Все',
+        customPlans: ['Учебный план', 'Рабочий план', 'Личный план'],
+        taskStatusFilter: 'Все статусы',
+        taskSortMode: 'order',
+        taskSearchQuery: '',
+        lessons,
+        tasks,
+        slots,
+        focusNote: '',
+        lastAuditReport: '',
+        undoStack: [],
+        redoStack: [],
+        lastClearedBackup: null
+      };
+    }
+
+    let state = loadInitialState();
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = buildSeedState();
+          const merged = Object.assign(base, parsed);
+          merged.groups = ['МБ_422'];
+          merged.selectedGroup = 'МБ_422';
+          merged.lessons = (merged.lessons || []).filter(l => (l.group || 'МБ_422') === 'МБ_422');
+          return merged;
+        }
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+      const fresh = buildSeedState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function saveState(pushUndo = false) {
+      if (pushUndo) {
+        const snapshot = JSON.stringify({
+          selectedDate: state.selectedDate,
+          dayViewDate: state.dayViewDate,
+          theme: state.theme,
+          refLowerMonday: state.refLowerMonday,
+          userName: state.userName,
+          selectedGroup: 'МБ_422',
+          groups: ['МБ_422'],
+          taskPlanFilter: state.taskPlanFilter,
+          customPlans: state.customPlans,
+          taskStatusFilter: state.taskStatusFilter,
+          taskSortMode: state.taskSortMode,
+          lessons: state.lessons,
+          tasks: state.tasks,
+          slots: state.slots,
+          focusNote: state.focusNote
+        });
+        state.undoStack.push(snapshot);
+        if (state.undoStack.length > 25) state.undoStack.shift();
+        state.redoStack = [];
+      }
+      syncTaskNumbersAndSlots(false);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyTheme();
+      renderAll();
+    }
+
+    function syncTaskNumbersAndSlots(recalcHours = false) {
+      state.groups = ['МБ_422'];
+      state.selectedGroup = 'МБ_422';
+      state.tasks.forEach((t, idx) => {
+        t.num = idx + 1;
+      });
+      const byId = new Map(state.tasks.map(t => [t.id, t]));
+      const byNum = new Map(state.tasks.map(t => [t.num, t]));
+      const byNorm = new Map(state.tasks.map(t => [normalizeTitleForMatch(t.title), t]));
+
+      state.slots.forEach(s => {
+        let linked = s.sourceTaskId ? byId.get(s.sourceTaskId) : null;
+        if (!linked && s.taskTag) {
+          const n = extractTaskNumFromTag(s.taskTag);
+          if (n && byNum.has(n)) linked = byNum.get(n);
+        }
+        if (!linked && s.title) {
+          const norm = normalizeTitleForMatch(s.title);
+          for (const [k, t] of byNorm.entries()) {
+            if (k && (norm.includes(k) || k.includes(norm))) {
+              linked = t;
+              break;
+            }
+          }
+        }
+        if (linked) {
+          s.sourceTaskId = linked.id;
+          s.taskTag = `Задача №${linked.num}`;
+        } else {
+          s.sourceTaskId = null;
+        }
+      });
+
+      state.tasks.forEach(t => {
+        const related = state.slots.filter(s => s.sourceTaskId === t.id);
+        const dates = [...new Set(related.map(s => s.date).filter(Boolean))].sort();
+        if (dates.length) {
+          t.daysLabel = dates.map(d => formatShortRuWithDow(d)).join(', ');
+        }
+        if (recalcHours && related.length > 0) {
+          const sumHrs = related.reduce((acc, s) => acc + parseHoursValue(s.hours), 0);
+          if (sumHrs > 0) t.hours = Math.round(sumHrs * 100) / 100;
+        }
+        if (related.length > 0) {
+          const allDone = related.every(s => s.status === 'Готово');
+          const someDoneOrProg = related.some(s => s.status === 'Готово' || s.status === 'В процессе');
+          if (allDone) {
+            t.status = 'Готово';
+          } else if (t.status === 'Готово') {
+            t.status = someDoneOrProg ? 'В процессе' : 'Не начато';
+          } else if (someDoneOrProg && t.status === 'Не начато') {
+            t.status = 'В процессе';
+          }
+        }
+      });
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'espresso-amber');
+      const sw = THEMES.find(x => x.id === state.theme)?.swatch || '#6F4E37';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', sw);
+    }
+
+    function showToast(message, undoCallback = null, actionLabel = 'Вернуть') {
+      const wrap = document.getElementById('toastWrap');
+      const div = document.createElement('div');
+      div.className = 'toast';
+      const span = document.createElement('span');
+      span.textContent = message;
+      div.appendChild(span);
+
+      if (undoCallback) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-sm btn-primary';
+        btn.textContent = actionLabel;
+        btn.onclick = () => {
+          undoCallback();
+          div.remove();
+        };
+        div.appendChild(btn);
+      }
+
+      wrap.appendChild(div);
+      setTimeout(() => {
+        if (div.parentNode) div.remove();
+      }, 4500);
+    }
+
+    function getGreetingByHour() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Доброе утро!';
+      if (h < 18) return 'Добрый день!';
+      return 'Добрый вечер!';
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.dock-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      saveState(false);
+    }
+
+    function getLessonsForDate(isoStr) {
+      const dt = parseLocalDate(isoStr);
+      const jsDay = dt.getDay();
+      const dow = jsDay === 0 ? 7 : jsDay;
+      const wType = getWeekType(isoStr, state.refLowerMonday);
+      const q = (state.searchQuery || '').trim().toLowerCase();
+
+      return state.lessons.filter(l => {
+        if ((l.group || 'МБ_422') !== 'МБ_422') return false;
+        if (l.dotDate) {
+          if (l.dotDate !== isoStr) return false;
+        } else {
+          if (Number(l.dow) !== dow) return false;
+          if (l.weekType && l.weekType !== 'both' && l.weekType !== wType) return false;
+        }
+        if (q) {
+          const hay = `${l.subject} ${l.teacher} ${l.room} ${l.timeStart} ${l.timeEnd}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (a.timeStart || '').localeCompare(b.timeStart || ''));
+    }
+
+    function renderPairsTab() {
+      const iso = state.selectedDate;
+      const dt = parseLocalDate(iso);
+      const wType = getWeekType(iso, state.refLowerMonday);
+      const weekLabel = wType === 'lower' ? 'Нижняя неделя' : 'Верхняя неделя';
+      const monIso = getMondayIso(iso);
+      const todayIso = toIsoDate(new Date());
+      const lessons = getLessonsForDate(iso);
+      const firstTime = lessons.length && lessons[0].timeStart ? lessons[0].timeStart : '—';
+      const initials = state.userName ? state.userName.trim().slice(0, 1).toUpperCase() : 'МБ';
+
+      let stripHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const dIso = addDaysIso(monIso, i);
+        const dObj = parseLocalDate(dIso);
+        const isActive = dIso === iso;
+        const isToday = dIso === todayIso;
+        stripHtml += `
+          <button class="day-pill ${isActive ? 'active' : ''} ${isToday ? 'is-today' : ''}" onclick="selectPairsDate('${dIso}')">
+            <span class="dow">${DOW_SHORT[dObj.getDay()]}</span>
+            <span class="dnum">${dObj.getDate()}</span>
+          </button>
+        `;
+      }
+
+      let cardsHtml = '';
+      if (!lessons.length) {
+        cardsHtml = `<div class="empty-state">На выбранный день пар по группе <b>МБ_422</b> нет.</div>`;
+      } else {
+        cardsHtml = lessons.map(l => `
+          <div class="lesson-card">
+            <div class="lesson-main">
+              <div class="lesson-title">${escapeHtml(l.subject || 'Занятие')}</div>
+              <div class="lesson-meta">
+                ${l.room ? `Ауд. ${escapeHtml(l.room)}` : ''}
+                ${l.room && l.teacher ? ' · ' : ''}
+                ${l.teacher ? escapeHtml(l.teacher) : ''}
+                ${l.dotDate ? ` · ДОТ ${escapeHtml(l.dotDate)}` : ''}
+              </div>
+            </div>
+            <div class="lesson-time">
+              <div>${escapeHtml(l.timeStart || '')}</div>
+              <div class="end">${escapeHtml(l.timeEnd || '')}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      return `
+        <div class="top-greeting">
+          <div class="greeting-left">
+            <div class="avatar-badge">${escapeHtml(initials)}</div>
+            <div class="greeting-text">
+              <div class="greeting-sub">${getGreetingByHour()}</div>
+              <div class="greeting-name">${state.userName ? escapeHtml(state.userName) : 'Укажите имя в профиле'}</div>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" onclick="openProfileEditModal()" title="Редактировать профиль">✏️</button>
+            <button class="icon-btn" onclick="cycleTheme()" title="Сменить тему">🎨</button>
+          </div>
+        </div>
+
+        <div class="day-header-card">
+          <div>
+            <h1 class="day-title">${DOW_FULL[dt.getDay()]}</h1>
+            <div class="day-date-line">${formatRuDate(iso)}</div>
+            <div class="badges-row">
+              <span class="badge badge-accent">${weekLabel}</span>
+              <span class="badge">МБ_422</span>
+            </div>
+          </div>
+          <button class="cal-square-btn" onclick="openCalendarPicker(state.selectedDate, (picked) => { state.selectedDate = picked; saveState(false); })" aria-label="Календарь">📅</button>
+        </div>
+
+        <div class="week-strip">${stripHtml}</div>
+
+        <div class="two-col">
+          <div class="card stat-card">
+            <div class="stat-label">Пары</div>
+            <div class="stat-value">${lessons.length}</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Начало</div>
+            <div class="stat-value">${escapeHtml(firstTime)}</div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="search" placeholder="Поиск по предмету, аудитории, преподавателю" value="${escapeAttr(state.searchQuery)}" oninput="state.searchQuery = this.value; renderAll();" />
+        </div>
+
+        ${cardsHtml}
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:8px;">Расписание и файлы (МБ_422)</div>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="btn btn-primary" onclick="triggerFileUpload()">📥 Загрузить Excel / JSON</button>
+            <button class="btn" onclick="addCustomLessonModal()">＋ Добавить пару</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPairsDate(isoStr) {
+      state.selectedDate = isoStr;
+      saveState(false);
+    }
+
+    function renderDayTab() {
+      const iso = state.dayViewDate;
+      const dt = parseLocalDate(iso);
+      const monIso = getMondayIso(iso);
+      const daySlots = state.slots.filter(s => s.date === iso);
+      const weekSlots = state.slots.filter(s => {
+        const m = getMondayIso(s.date);
+        return m === monIso;
+      });
+
+      const dayHours = daySlots.reduce((acc, s) => acc + parseHoursValue(s.hours), 0);
+      const weekHours = weekSlots.reduce((acc, s) => acc + parseHoursValue(s.hours), 0);
+      const doneCount = daySlots.filter(s => s.status === 'Готово').length;
+      const pct = daySlots.length ? Math.round((doneCount / daySlots.length) * 100) : 0;
+
+      const todayIso = toIsoDate(new Date());
+      let stripHtml = '';
+      for (let offset = -3; offset <= 3; offset++) {
+        const dIso = addDaysIso(iso, offset);
+        const dObj = parseLocalDate(dIso);
+        const isActive = dIso === iso;
+        stripHtml += `
+          <button class="day-pill ${isActive ? 'active' : ''} ${dIso === todayIso ? 'is-today' : ''}" onclick="state.dayViewDate='${dIso}'; saveState(false);">
+            <span class="dow">${DOW_SHORT[dObj.getDay()]}</span>
+            <span class="dnum">${dObj.getDate()}</span>
+          </button>
+        `;
+      }
+
+      const slotsHtml = daySlots.length ? daySlots.map(s => {
+        const isDone = s.status === 'Готово';
+        return `
+          <div class="slot-card ${isDone ? 'done' : ''}">
+            <div class="slot-head">
+              <div style="display:flex; gap:10px; align-items:flex-start; flex:1; min-width:0;">
+                <button class="slot-check ${isDone ? 'checked' : ''}" onclick="toggleSlotDone('${s.id}')">${isDone ? '✓' : ''}</button>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:15px; ${isDone ? 'text-decoration:line-through;' : ''}">${escapeHtml(s.title)}</div>
+                  <div class="lesson-meta">
+                    ${s.timeStart || s.timeEnd ? `${escapeHtml(s.timeStart)}–${escapeHtml(s.timeEnd)} · ` : ''}
+                    <b>${parseHoursValue(s.hours)} ч</b>
+                    ${s.taskTag ? ` · <span class="badge badge-accent">${escapeHtml(s.taskTag)}</span>` : ''}
+                    ${s.deadline ? ` · до ${escapeHtml(s.deadline)}` : ''}
+                  </div>
+                  ${s.note ? `<div class="lesson-meta" style="margin-top:6px;">${escapeHtml(s.note)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-sm" onclick="openMoveSlotModal('${s.id}')">↪ Перенести</button>
+              <button class="btn btn-sm" onclick="openEditSlotModal('${s.id}')">✏️ Изменить</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSlot('${s.id}')">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="empty-state">На ${formatRuDate(iso)} личных слотов пока нет. Добавьте дело ниже или назначьте задачу из вкладки «Задачи».</div>`;
+
+      return `
+        <div class="day-header-card">
+          <div>
+            <h1 class="day-title">${DOW_FULL[dt.getDay()]}</h1>
+            <div class="day-date-line">${formatRuDate(iso)} · ${dt.getFullYear()}</div>
+          </div>
+          <div class="top-actions">
+            <button class="btn btn-sm" onclick="state.dayViewDate='${todayIso}'; saveState(false);">Сегодня</button>
+            <button class="cal-square-btn" onclick="openCalendarPicker(state.dayViewDate, (picked) => { state.dayViewDate = picked; saveState(false); })">📅</button>
+          </div>
+        </div>
+
+        <div class="row-actions" style="margin-top:0; margin-bottom:10px;">
+          <button class="btn btn-sm" onclick="state.dayViewDate=addDaysIso(state.dayViewDate, -1); saveState(false);">← Вчера</button>
+          <button class="btn btn-sm" onclick="state.dayViewDate=addDaysIso(state.dayViewDate, 1); saveState(false);">Завтра →</button>
+          <button class="btn btn-sm" onclick="state.dayViewDate=addDaysIso(state.dayViewDate, -7); saveState(false);">−7 дн</button>
+          <button class="btn btn-sm" onclick="state.dayViewDate=addDaysIso(state.dayViewDate, 7); saveState(false);">+7 дн</button>
+        </div>
+
+        <div class="week-strip">${stripHtml}</div>
+
+        <div class="card">
+          <div class="day-summary-top">
+            <div>
+              <div class="stat-label">Часов в этот день / за неделю</div>
+              <div class="stat-value">${round1(dayHours)} ч <span style="font-size:15px; color:var(--text-muted); font-weight:600;">/ ${round1(weekHours)} ч</span></div>
+              <div class="lesson-meta">Выполнено слотов: ${doneCount} из ${daySlots.length}</div>
+            </div>
+            <div class="ring-wrap" style="background: conic-gradient(var(--accent) ${pct * 3.6}deg, var(--surface-2) 0deg);">
+              <div class="ring-inner">${pct}%</div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px; margin-bottom:0;">
+            <label>Фокус дня / заметка</label>
+            <input class="input" type="text" placeholder="Главный акцент дня..." value="${escapeAttr(state.focusNote)}" onchange="state.focusNote = this.value; saveState(true);" />
+          </div>
+        </div>
+
+        <div class="row-actions" style="margin-top:0; margin-bottom:12px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="openCreateSlotModal('${iso}')">＋ Добавить слот на день</button>
+        </div>
+
+        ${slotsHtml}
+      `;
+    }
+
+    function round1(n) {
+      return Math.round((Number(n) || 0) * 10) / 10;
+    }
+
+    function renderTasksTab() {
+      const planTabs = ['Все', ...state.customPlans];
+      const statuses = ['Все статусы', 'Не начато', 'В процессе', 'Готово'];
+
+      let filtered = state.tasks.filter(t => {
+        if (state.taskPlanFilter !== 'Все' && (t.plan || 'Учебный план') !== state.taskPlanFilter) return false;
+        if (state.taskStatusFilter !== 'Все статусы' && t.status !== state.taskStatusFilter) return false;
+        const q = (state.taskSearchQuery || '').trim().toLowerCase();
+        if (q) {
+          const hay = `№${t.num} ${t.title} ${t.plan} ${t.deadline} ${t.daysLabel}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.taskSortMode === 'date') {
+        filtered.sort((a, b) => {
+          const da = parseFlexibleDate(a.readyDate || a.deadline, 2026) || '9999-12-31';
+          const db = parseFlexibleDate(b.readyDate || b.deadline, 2026) || '9999-12-31';
+          return da.localeCompare(db) || (a.num - b.num);
+        });
+      } else {
+        filtered.sort((a, b) => a.num - b.num);
+      }
+
+      const planChips = planTabs.map(p => `
+        <button class="chip ${state.taskPlanFilter === p ? 'active' : ''}" onclick="state.taskPlanFilter='${escapeAttr(p)}'; saveState(false);">${escapeHtml(p)}</button>
+      `).join('');
+
+      const cardsHtml = filtered.length ? filtered.map(t => {
+        const relSlots = state.slots.filter(s => s.sourceTaskId === t.id);
+        const plannedHrs = parseHoursValue(t.hours);
+        const scheduledHrs = relSlots.reduce((acc, s) => acc + parseHoursValue(s.hours), 0);
+        const doneHrs = relSlots.filter(s => s.status === 'Готово').reduce((acc, s) => acc + parseHoursValue(s.hours), 0);
+        const doneSlotsCount = relSlots.filter(s => s.status === 'Готово').length;
+        const allSlotsDone = relSlots.length > 0 && doneSlotsCount === relSlots.length;
+        const remainingToScheduleHrs = Math.max(0, round1(plannedHrs - scheduledHrs));
+
+        // Progress bar = degree of scheduling (сколько запланировано по часам от объёма задачи)
+        const schedPct = plannedHrs > 0
+          ? Math.min(100, Math.round((scheduledHrs / plannedHrs) * 100))
+          : (relSlots.length > 0 ? 100 : (t.status === 'Готово' ? 100 : 0));
+
+        const canCompleteWholeTask = allSlotsDone && (plannedHrs <= 0 || scheduledHrs >= plannedHrs - 0.01 || relSlots.length > 0);
+        const completeBtnLabel = t.status === 'Готово'
+          ? '✓ Выполнена'
+          : (canCompleteWholeTask ? '✅ Завершить задачу' : '✓ Отметить готовой');
+
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="font-weight:800; font-size:15px;">№${t.num}. ${escapeHtml(t.title)}</div>
+              <span class="badge badge-accent">${escapeHtml(t.status)}</span>
+            </div>
+            <div class="lesson-meta">
+              План: <b>${escapeHtml(t.plan || 'Учебный план')}</b> · Объём: <b>${round1(plannedHrs)} ч</b>
+              ${t.deadline ? ` · Срок: <b>${escapeHtml(t.deadline)}</b>` : ''}
+              ${t.readyDate ? ` · Готово: ${escapeHtml(t.readyDate)}` : ''}
+            </div>
+            ${t.daysLabel ? `<div class="lesson-meta">Дни в плане: ${escapeHtml(t.daysLabel)}</div>` : ''}
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${schedPct}%;"></div>
+            </div>
+            <div class="lesson-meta" style="margin-top:4px;">
+              Запланировано: <b>${round1(scheduledHrs)} / ${round1(plannedHrs)} ч (${schedPct}%)</b>${remainingToScheduleHrs > 0 ? ` · Осталось распределить: <b>${remainingToScheduleHrs} ч</b>` : ' · Всё распределено'}
+            </div>
+            <div class="lesson-meta" style="margin-top:2px;">
+              Слотов выполнено: <b>${doneSlotsCount} из ${relSlots.length}</b> (${round1(doneHrs)} ч отмечено в расписании)${canCompleteWholeTask && t.status !== 'Готово' ? ' · <b>Все блоки готовы — можно закрывать задачу!</b>' : ''}
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-sm btn-primary" onclick="openAssignTaskModal('${t.id}')">📅 Назначить на день</button>
+              <button class="btn btn-sm ${canCompleteWholeTask && t.status !== 'Готово' ? 'btn-primary' : ''}" onclick="markTaskCompletedSmart('${t.id}')">${completeBtnLabel}</button>
+              <button class="btn btn-sm" onclick="cycleTaskStatus('${t.id}')">↻ Статус</button>
+              <button class="btn btn-sm" onclick="openEditTaskModal('${t.id}')">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="empty-state">Задач по текущим фильтрам нет.</div>`;
+
+      return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="font-weight:800; font-size:15px;">№${t.num}. ${escapeHtml(t.title)}</div>
+              <span class="badge badge-accent">${escapeHtml(t.status)}</span>
+            </div>
+            <div class="lesson-meta">
+              План: <b>${escapeHtml(t.plan || 'Учебный план')}</b> · Часов: <b>${round1(plannedHrs)} ч</b>
+              ${t.deadline ? ` · Срок: <b>${escapeHtml(t.deadline)}</b>` : ''}
+              ${t.readyDate ? ` · Готово: ${escapeHtml(t.readyDate)}` : ''}
+            </div>
+            ${t.daysLabel ? `<div class="lesson-meta">Дни в плане: ${escapeHtml(t.daysLabel)}</div>` : ''}
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+            <div class="lesson-meta" style="margin-top:4px;">Прогресс по выполненным слотам: ${round1(doneHrs)} / ${round1(baseForPct)} ч (${pct}%)</div>
+            <div class="row-actions">
+              <button class="btn btn-sm btn-primary" onclick="openAssignTaskModal('${t.id}')">📅 Назначить на день</button>
+              <button class="btn btn-sm" onclick="cycleTaskStatus('${t.id}')">↻ Статус</button>
+              <button class="btn btn-sm" onclick="openEditTaskModal('${t.id}')">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="empty-state">Задач по текущим фильтрам нет.</div>`;
+
+      return `
+        <div class="day-header-card">
+          <div>
+            <h1 class="day-title">Задачи</h1>
+            <div class="day-date-line">Всего задач: ${state.tasks.length} · Группа МБ_422</div>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateTaskModal()">＋ Задача</button>
+        </div>
+
+        <div class="scroll-row">${planChips}</div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="search" placeholder="Поиск по номеру, задаче, дедлайну, дню" value="${escapeAttr(state.taskSearchQuery)}" oninput="state.taskSearchQuery = this.value; renderAll();" />
+        </div>
+
+        <div class="two-col">
+          <select class="select" onchange="state.taskStatusFilter = this.value; saveState(false);">
+            ${statuses.map(st => `<option value="${escapeAttr(st)}" ${state.taskStatusFilter === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+          </select>
+          <select class="select" onchange="state.taskSortMode = this.value; saveState(false);">
+            <option value="order" ${state.taskSortMode === 'order' ? 'selected' : ''}>По порядку (№)</option>
+            <option value="date" ${state.taskSortMode === 'date' ? 'selected' : ''}>По датам</option>
+          </select>
+        </div>
+
+        ${cardsHtml}
+      `;
+    }
+
+    function renderProfileTab() {
+      const themeButtons = THEMES.map(th => `
+        <button class="theme-opt ${state.theme === th.id ? 'active' : ''}" onclick="state.theme='${th.id}'; saveState(true);">
+          <span class="swatch" style="background: linear-gradient(135deg, ${th.bgSwatch} 50%, ${th.swatch} 50%);"></span>
+          <span>${escapeHtml(th.name)}</span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="day-header-card">
+          <div>
+            <h1 class="day-title">Профиль</h1>
+            <div class="day-date-line">Настройки, импорт/экспорт, откат и проверка</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:10px;">Данные пользователя и группа</div>
+          <div class="field">
+            <label>Имя пользователя</label>
+            <input class="input" type="text" placeholder="Введите ваше имя" value="${escapeAttr(state.userName)}" onchange="state.userName = this.value.trim(); saveState(true);" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Учебная группа</label>
+            <select class="select" onchange="state.selectedGroup = 'МБ_422'; saveState(false);">
+              <option value="МБ_422" selected>МБ_422</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:10px;">Цветовая тема</div>
+          <div class="theme-grid">${themeButtons}</div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:10px;">Файлы, импорт и экспорт</div>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="btn btn-primary" onclick="triggerFileUpload()">📂 Импорт Excel / CSV / JSON</button>
+            <button class="btn" onclick="exportJsonBackup()">💾 Экспорт JSON</button>
+            <button class="btn" onclick="exportExcelWorkbook()">📊 Экспорт Excel</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:10px;">История изменений (откат / повтор)</div>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="btn" ${state.undoStack.length ? '' : 'disabled'} onclick="undoStep()">↩ На шаг назад (${state.undoStack.length})</button>
+            <button class="btn" ${state.redoStack.length ? '' : 'disabled'} onclick="redoStep()">↪ Вперёд (${state.redoStack.length})</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:10px;">Проверка распределения</div>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="btn btn-primary" onclick="runDistributionAudit(false)">🔎 Проверить распределение</button>
+            <button class="btn" onclick="runDistributionAudit(true)">🔗 Автопривязать и сверить</button>
+          </div>
+          ${state.lastAuditReport ? `<div class="audit-box">${escapeHtml(state.lastAuditReport)}</div>` : ''}
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:10px;">Очистка данных и сброс</div>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="btn btn-danger" onclick="clearScheduleData()">Очистить расписание</button>
+            <button class="btn btn-danger" onclick="clearTasksAndSlotsData()">Очистить задачи и слоты</button>
+            <button class="btn btn-danger" onclick="fullResetApp()">Полный сброс</button>
+          </div>
+          ${state.lastClearedBackup ? `<div class="row-actions"><button class="btn btn-primary" onclick="restoreClearedBackup()">♻️ Вернуть очищенные данные</button></div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const app = document.getElementById('app');
+      if (state.activeTab === 'pairs') app.innerHTML = renderPairsTab();
+      else if (state.activeTab === 'day') app.innerHTML = renderDayTab();
+      else if (state.activeTab === 'tasks') app.innerHTML = renderTasksTab();
+      else app.innerHTML = renderProfileTab();
+    }
+
+    function cycleTheme() {
+      const idx = THEMES.findIndex(t => t.id === state.theme);
+      state.theme = THEMES[(idx + 1) % THEMES.length].id;
+      saveState(true);
+    }
+
+    function openProfileEditModal() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Профиль и группа</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Имя</label>
+          <input class="input" id="mUserName" type="text" value="${escapeAttr(state.userName)}" placeholder="Введите имя" />
+        </div>
+        <div class="field">
+          <label>Группа</label>
+          <select class="select" id="mGroup">
+            <option value="МБ_422" selected>МБ_422</option>
+          </select>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveProfileFromModal()">Сохранить</button>
+        </div>
+      `);
+    }
+
+    function saveProfileFromModal() {
+      state.userName = (document.getElementById('mUserName').value || '').trim();
+      state.selectedGroup = 'МБ_422';
+      state.groups = ['МБ_422'];
+      closeModal();
+      saveState(true);
+      showToast('Профиль сохранён');
+    }
+
+    function toggleSlotDone(slotId) {
+      const s = state.slots.find(x => x.id === slotId);
+      if (!s) return;
+      const wasDone = s.status === 'Готово';
+      s.status = wasDone ? 'Не начато' : 'Готово';
+
+      let completedParentTask = null;
+      if (!wasDone && s.sourceTaskId) {
+        const parentTask = state.tasks.find(t => t.id === s.sourceTaskId);
+        if (parentTask) {
+          const siblings = state.slots.filter(x => x.sourceTaskId === parentTask.id);
+          if (siblings.length > 0 && siblings.every(x => x.status === 'Готово')) {
+            parentTask.status = 'Готово';
+            completedParentTask = parentTask;
+          }
+        }
+      }
+
+      saveState(true);
+      if (completedParentTask) {
+        showToast(`Все блоки готовы — задача №${completedParentTask.num} выполнена полностью!`);
+      }
+    }
+
+    function deleteSlot(slotId) {
+      const idx = state.slots.findIndex(x => x.id === slotId);
+      if (idx === -1) return;
+      const removed = state.slots[idx];
+      state.slots.splice(idx, 1);
+      saveState(true);
+      showToast(`Слот «${removed.title}» удалён`, () => {
+        state.slots.splice(idx, 0, removed);
+        saveState(true);
+      }, 'Отменить');
+    }
+
+    function openCreateSlotModal(defaultDate) {
+      const taskOptions = ['<option value="">Без привязки к задаче</option>']
+        .concat(state.tasks.map(t => `<option value="${t.id}">№${t.num} — ${escapeHtml(t.title.slice(0, 48))}</option>`))
+        .join('');
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Новый слот</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Название дела</label>
+          <input class="input" id="sTitle" type="text" placeholder="Например: Конспекты по организационному поведению" />
+        </div>
+        <div class="field">
+          <label>Дата (ГГГГ-ММ-ДД или ДД.ММ.ГГГГ)</label>
+          <div class="date-input-row">
+            <input class="input" id="sDate" type="text" value="${escapeAttr(defaultDate)}" />
+            <button class="btn btn-sm" onclick="openCalendarPicker(parseFlexibleDate(document.getElementById('sDate').value) || '${defaultDate}', d => { document.getElementById('sDate').value = d; })">📅</button>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Начало</label>
+            <input class="input" id="sStart" type="text" placeholder="18:00" />
+          </div>
+          <div class="field">
+            <label>Окончание</label>
+            <input class="input" id="sEnd" type="text" placeholder="19:30" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Часы</label>
+            <input class="input" id="sHours" type="text" value="1.5" />
+          </div>
+          <div class="field">
+            <label>Привязка к задаче</label>
+            <select class="select" id="sTaskId">${taskOptions}</select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Дедлайн</label>
+          <input class="input" id="sDeadline" type="text" placeholder="например, до 06.12 (вс)" />
+        </div>
+        <div class="field">
+          <label>Заметка</label>
+          <textarea class="textarea" id="sNote" rows="2"></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createSlotFromModal()">Сохранить слот</button>
+      `);
+    }
+
+    function createSlotFromModal() {
+      const title = (document.getElementById('sTitle').value || '').trim();
+      if (!title) {
+        showToast('Введите название дела');
+        return;
+      }
+      const parsedDate = parseFlexibleDate(document.getElementById('sDate').value, 2026) || state.dayViewDate;
+      const taskId = document.getElementById('sTaskId').value || null;
+      const linkedTask = taskId ? state.tasks.find(t => t.id === taskId) : null;
+
+      state.slots.push({
+        id: `slot-${Date.now()}`,
+        date: parsedDate,
+        timeStart: (document.getElementById('sStart').value || '').trim(),
+        timeEnd: (document.getElementById('sEnd').value || '').trim(),
+        title,
+        sourceTaskId: linkedTask ? linkedTask.id : null,
+        taskTag: linkedTask ? `Задача №${linkedTask.num}` : '',
+        hours: parseHoursValue(document.getElementById('sHours').value),
+        deadline: (document.getElementById('sDeadline').value || '').trim(),
+        note: (document.getElementById('sNote').value || '').trim(),
+        status: 'Не начато'
+      });
+      closeModal();
+      saveState(true);
+      showToast('Слот добавлен');
+    }
+
+    function openEditSlotModal(slotId) {
+      const s = state.slots.find(x => x.id === slotId);
+      if (!s) return;
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Редактировать слот</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Название</label>
+          <input class="input" id="esTitle" type="text" value="${escapeAttr(s.title)}" />
+        </div>
+        <div class="field">
+          <label>Дата</label>
+          <div class="date-input-row">
+            <input class="input" id="esDate" type="text" value="${escapeAttr(s.date)}" />
+            <button class="btn btn-sm" onclick="openCalendarPicker(parseFlexibleDate(document.getElementById('esDate').value) || '${s.date}', d => { document.getElementById('esDate').value = d; })">📅</button>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Начало</label>
+            <input class="input" id="esStart" type="text" value="${escapeAttr(s.timeStart)}" />
+          </div>
+          <div class="field">
+            <label>Окончание</label>
+            <input class="input" id="esEnd" type="text" value="${escapeAttr(s.timeEnd)}" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Часы</label>
+            <input class="input" id="esHours" type="text" value="${escapeAttr(String(s.hours))}" />
+          </div>
+          <div class="field">
+            <label>Статус</label>
+            <select class="select" id="esStatus">
+              <option value="Не начато" ${s.status === 'Не начато' ? 'selected' : ''}>Не начато</option>
+              <option value="В процессе" ${s.status === 'В процессе' ? 'selected' : ''}>В процессе</option>
+              <option value="Готово" ${s.status === 'Готово' ? 'selected' : ''}>Готово</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Заметка</label>
+          <textarea class="textarea" id="esNote" rows="2">${escapeHtml(s.note || '')}</textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveEditedSlot('${s.id}')">Сохранить изменения</button>
+      `);
+    }
+
+    function saveEditedSlot(slotId) {
+      const s = state.slots.find(x => x.id === slotId);
+      if (!s) return;
+      s.title = (document.getElementById('esTitle').value || '').trim() || s.title;
+      s.date = parseFlexibleDate(document.getElementById('esDate').value, 2026) || s.date;
+      s.timeStart = (document.getElementById('esStart').value || '').trim();
+      s.timeEnd = (document.getElementById('esEnd').value || '').trim();
+      s.hours = parseHoursValue(document.getElementById('esHours').value);
+      s.status = document.getElementById('esStatus').value;
+      s.note = (document.getElementById('esNote').value || '').trim();
+      closeModal();
+      saveState(true);
+      showToast('Слот обновлён');
+    }
+
+    function openMoveSlotModal(slotId) {
+      const s = state.slots.find(x => x.id === slotId);
+      if (!s) return;
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Перенести слот</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="lesson-meta" style="margin-bottom:10px;">Слот: <b>${escapeHtml(s.title)}</b> (текущая дата: ${escapeHtml(s.date)})</div>
+        <div class="field">
+          <label>Новая дата</label>
+          <div class="date-input-row">
+            <input class="input" id="mvDate" type="text" value="${escapeAttr(s.date)}" />
+            <button class="btn btn-sm" onclick="openCalendarPicker(parseFlexibleDate(document.getElementById('mvDate').value) || '${s.date}', d => { document.getElementById('mvDate').value = d; })">📅</button>
+          </div>
+        </div>
+        <div class="row-actions" style="margin-bottom:12px;">
+          <button class="btn btn-sm" onclick="document.getElementById('mvDate').value = addDaysIso('${s.date}', 1)">+1 день</button>
+          <button class="btn btn-sm" onclick="document.getElementById('mvDate').value = addDaysIso('${s.date}', 2)">+2 дня</button>
+          <button class="btn btn-sm" onclick="document.getElementById('mvDate').value = addDaysIso('${s.date}', 7)">+1 неделя</button>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="confirmMoveSlot('${s.id}')">Перенести</button>
+      `);
+    }
+
+    function confirmMoveSlot(slotId) {
+      const s = state.slots.find(x => x.id === slotId);
+      if (!s) return;
+      const newDate = parseFlexibleDate(document.getElementById('mvDate').value, 2026);
+      if (!newDate) {
+        showToast('Некорректная дата');
+        return;
+      }
+      s.date = newDate;
+      state.dayViewDate = newDate;
+      closeModal();
+      saveState(true);
+      showToast(`Слот перенесён на ${formatShortRuWithDow(newDate)}`);
+    }
+
+    function openCreateTaskModal() {
+      const planOpts = state.customPlans.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Новая задача</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Название задачи</label>
+          <input class="input" id="tTitle" type="text" placeholder="Введите задачу" />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>План / раздел</label>
+            <select class="select" id="tPlan">${planOpts}</select>
+          </div>
+          <div class="field">
+            <label>Часов (план)</label>
+            <input class="input" id="tHours" type="text" value="1.5" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Дедлайн</label>
+            <input class="input" id="tDeadline" type="text" placeholder="до 06.12 (вс)" />
+          </div>
+          <div class="field">
+            <label>Готово по плану</label>
+            <input class="input" id="tReady" type="text" placeholder="05.12 (сб)" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createTaskFromModal()">Добавить задачу</button>
+      `);
+    }
+
+    function createTaskFromModal() {
+      const title = (document.getElementById('tTitle').value || '').trim();
+      if (!title) {
+        showToast('Введите название задачи');
+        return;
+      }
+      state.tasks.push({
+        id: `task-${Date.now()}`,
+        num: state.tasks.length + 1,
+        title,
+        plan: document.getElementById('tPlan').value || 'Учебный план',
+        hours: parseHoursValue(document.getElementById('tHours').value),
+        deadline: (document.getElementById('tDeadline').value || '').trim(),
+        readyDate: (document.getElementById('tReady').value || '').trim(),
+        daysLabel: '',
+        status: 'Не начато'
+      });
+      closeModal();
+      saveState(true);
+      showToast('Задача добавлена');
+    }
+
+    function openEditTaskModal(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const planOpts = state.customPlans.map(p => `<option value="${escapeAttr(p)}" ${t.plan === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Задача №${t.num}</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Название</label>
+          <input class="input" id="etTitle" type="text" value="${escapeAttr(t.title)}" />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>План</label>
+            <select class="select" id="etPlan">${planOpts}</select>
+          </div>
+          <div class="field">
+            <label>Часов (план)</label>
+            <input class="input" id="etHours" type="text" value="${escapeAttr(String(t.hours))}" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Дедлайн</label>
+            <input class="input" id="etDeadline" type="text" value="${escapeAttr(t.deadline)}" />
+          </div>
+          <div class="field">
+            <label>Статус</label>
+            <select class="select" id="etStatus">
+              <option value="Не начато" ${t.status === 'Не начато' ? 'selected' : ''}>Не начато</option>
+              <option value="В процессе" ${t.status === 'В процессе' ? 'selected' : ''}>В процессе</option>
+              <option value="Готово" ${t.status === 'Готово' ? 'selected' : ''}>Готово</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveEditedTask('${t.id}')">Сохранить</button>
+      `);
+    }
+
+    function saveEditedTask(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.title = (document.getElementById('etTitle').value || '').trim() || t.title;
+      t.plan = document.getElementById('etPlan').value;
+      t.hours = parseHoursValue(document.getElementById('etHours').value);
+      t.deadline = (document.getElementById('etDeadline').value || '').trim();
+      t.status = document.getElementById('etStatus').value;
+      closeModal();
+      saveState(true);
+      showToast('Задача обновлена');
+    }
+
+    function deleteTask(taskId) {
+      const idx = state.tasks.findIndex(x => x.id === taskId);
+      if (idx === -1) return;
+      const removed = state.tasks[idx];
+      state.tasks.splice(idx, 1);
+      saveState(true);
+      showToast(`Задача «${removed.title.slice(0, 32)}» удалена`, () => {
+        state.tasks.splice(idx, 0, removed);
+        saveState(true);
+      }, 'Отменить');
+    }
+
+    function markTaskCompletedSmart(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const relSlots = state.slots.filter(s => s.sourceTaskId === t.id);
+      if (t.status === 'Готово') {
+        t.status = relSlots.some(s => s.status === 'Готово') ? 'В процессе' : 'Не начато';
+        saveState(true);
+        showToast(`Задача №${t.num} возвращена в статус «${t.status}»`);
+        return;
+      }
+      relSlots.forEach(s => { s.status = 'Готово'; });
+      t.status = 'Готово';
+      saveState(true);
+      showToast(`Задача №${t.num} отмечена выполненной полностью`);
+    }
+
+    function cycleTaskStatus(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const order = ['Не начато', 'В процессе', 'Готово'];
+      const next = order[(order.indexOf(t.status) + 1) % order.length];
+      t.status = next;
+      saveState(true);
+    }
+
+    function openAssignTaskModal(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const defaultDate = state.dayViewDate || state.selectedDate || '2026-11-30';
+      const baseHrs = parseHoursValue(t.hours) || 1;
+      const fracButtons = ['1/1', '1/2', '1/3', '1/4', '2/3'].map(fr => {
+        const [a, b] = fr.split('/').map(Number);
+        const val = Math.round((baseHrs * a / b) * 100) / 100;
+        return `<button class="btn btn-sm" onclick="document.getElementById('asHours').value='${val}'">${fr} (${val} ч)</button>`;
+      }).join('');
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Назначить №${t.num} на день</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="lesson-meta" style="margin-bottom:10px;"><b>${escapeHtml(t.title)}</b> · Всего: ${round1(baseHrs)} ч</div>
+        <div class="field">
+          <label>Дата назначения</label>
+          <div class="date-input-row">
+            <input class="input" id="asDate" type="text" value="${escapeAttr(defaultDate)}" />
+            <button class="btn btn-sm" onclick="openCalendarPicker(parseFlexibleDate(document.getElementById('asDate').value) || '${defaultDate}', d => { document.getElementById('asDate').value = d; })">📅</button>
+          </div>
+        </div>
+        <div class="row-actions" style="margin-bottom:10px;">
+          <button class="btn btn-sm" onclick="document.getElementById('asDate').value='${defaultDate}'">Выбранный день</button>
+          <button class="btn btn-sm" onclick="document.getElementById('asDate').value=addDaysIso(document.getElementById('asDate').value || '${defaultDate}', 1)">+1 день</button>
+          <button class="btn btn-sm" onclick="document.getElementById('asDate').value=addDaysIso(document.getElementById('asDate').value || '${defaultDate}', 2)">+2 дня</button>
+          <button class="btn btn-sm" onclick="document.getElementById('asDate').value=addDaysIso(document.getElementById('asDate').value || '${defaultDate}', 7)">+1 неделя</button>
+        </div>
+        <div class="field">
+          <label>Доля объёма</label>
+          <div class="row-actions" style="margin-top:0;">${fracButtons}</div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Часы слота</label>
+            <input class="input" id="asHours" type="text" value="${escapeAttr(String(baseHrs))}" />
+          </div>
+          <div class="field">
+            <label>Интервал времени</label>
+            <input class="input" id="asTime" type="text" placeholder="18:00–19:30" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="confirmAssignTask('${t.id}')">Создать слот в дне</button>
+      `);
+    }
+
+    function confirmAssignTask(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const dateStr = parseFlexibleDate(document.getElementById('asDate').value, 2026);
+      if (!dateStr) {
+        showToast('Укажите корректную дату');
+        return;
+      }
+      const hrs = parseHoursValue(document.getElementById('asHours').value);
+      const tRaw = (document.getElementById('asTime').value || '').replace('–', '-').split('-').map(x => x.trim());
+
+      state.slots.push({
+        id: `slot-${Date.now()}`,
+        date: dateStr,
+        timeStart: tRaw[0] || '',
+        timeEnd: tRaw[1] || '',
+        title: t.title,
+        sourceTaskId: t.id,
+        taskTag: `Задача №${t.num}`,
+        hours: hrs,
+        deadline: t.deadline || '',
+        note: t.readyDate ? `Готово по плану: ${t.readyDate}` : '',
+        status: 'Не начато'
+      });
+      state.dayViewDate = dateStr;
+      closeModal();
+      saveState(true);
+      showToast(`Назначено на ${formatShortRuWithDow(dateStr)}`);
+    }
+
+    function addCustomLessonModal() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Добавить пару (МБ_422)</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Предмет</label>
+          <input class="input" id="lSubj" type="text" placeholder="Например: пр.Философия" />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>День недели</label>
+            <select class="select" id="lDow">
+              <option value="1">Понедельник</option>
+              <option value="2">Вторник</option>
+              <option value="3">Среда</option>
+              <option value="4">Четверг</option>
+              <option value="5">Пятница</option>
+              <option value="6">Суббота</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Неделя</label>
+            <select class="select" id="lWeek">
+              <option value="both">Каждую неделю</option>
+              <option value="upper">Верхняя</option>
+              <option value="lower">Нижняя</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Начало</label>
+            <input class="input" id="lStart" type="text" value="10:00" />
+          </div>
+          <div class="field">
+            <label>Окончание</label>
+            <input class="input" id="lEnd" type="text" value="11:20" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Аудитория</label>
+            <input class="input" id="lRoom" type="text" placeholder="619" />
+          </div>
+          <div class="field">
+            <label>Преподаватель</label>
+            <input class="input" id="lTeacher" type="text" placeholder="доц.ИВАНОВА Л.Л." />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createLessonFromModal()">Сохранить пару</button>
+      `);
+    }
+
+    function createLessonFromModal() {
+      const subject = (document.getElementById('lSubj').value || '').trim();
+      if (!subject) {
+        showToast('Введите название предмета');
+        return;
+      }
+      state.lessons.push({
+        id: `les-${Date.now()}`,
+        group: 'МБ_422',
+        dow: Number(document.getElementById('lDow').value),
+        weekType: document.getElementById('lWeek').value,
+        timeStart: (document.getElementById('lStart').value || '').trim(),
+        timeEnd: (document.getElementById('lEnd').value || '').trim(),
+        room: (document.getElementById('lRoom').value || '').trim(),
+        teacher: (document.getElementById('lTeacher').value || '').trim(),
+        dotDate: null
+      });
+      closeModal();
+      saveState(true);
+      showToast('Пара добавлена в МБ_422');
+    }
+
+    let calYear = 2026;
+    let calMonth = 10;
+    let calSelected = '2026-11-30';
+    let calCallback = null;
+
+    function openCalendarPicker(initialIso, onPick) {
+      const dt = parseLocalDate(initialIso || '2026-11-30');
+      calYear = dt.getFullYear();
+      calMonth = dt.getMonth();
+      calSelected = toIsoDate(dt);
+      calCallback = onPick;
+      renderCalendarModal();
+      document.getElementById('calBackdrop').classList.add('open');
+    }
+
+    function closeCalendarPicker() {
+      document.getElementById('calBackdrop').classList.remove('open');
+    }
+
+    function renderCalendarModal() {
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+
+      let cells = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      for (let i = startOffset - 1; i >= 0; i--) {
+        cells += `<button class="cal-day muted" type="button">${prevMonthDays - i}</button>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isSel = iso === calSelected;
+        cells += `<button class="cal-day ${isSel ? 'selected' : ''}" type="button" onclick="pickCalendarDate('${iso}')">${d}</button>`;
+      }
+
+      document.getElementById('calSheet').innerHTML = `
+        <div class="modal-header">
+          <button class="btn btn-sm" type="button" onclick="shiftCalMonth(-1)">←</button>
+          <h3 class="modal-title">${MONTHS_NOM[calMonth]} ${calYear}</h3>
+          <button class="btn btn-sm" type="button" onclick="shiftCalMonth(1)">→</button>
+        </div>
+        <div class="cal-grid">${cells}</div>
+        <div class="row-actions" style="margin-top:12px;">
+          <button class="btn btn-sm" type="button" onclick="pickCalendarDate('${toIsoDate(new Date())}')">Сегодня</button>
+          <button class="btn btn-sm" type="button" onclick="closeCalendarPicker()">Закрыть</button>
+        </div>
+      `;
+    }
+
+    function shiftCalMonth(delta) {
+      const dt = new Date(calYear, calMonth + delta, 1);
+      calYear = dt.getFullYear();
+      calMonth = dt.getMonth();
+      renderCalendarModal();
+    }
+
+    function pickCalendarDate(isoStr) {
+      calSelected = isoStr;
+      closeCalendarPicker();
+      if (typeof calCallback === 'function') calCallback(isoStr);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalSheet').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    function triggerFileUpload() {
+      document.getElementById('fileInput').click();
+    }
+
+    function handleFileSelected(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith('.json')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            importStructuredData(data);
+          } catch (err) {
+            showToast('Ошибка чтения JSON');
+          }
+        };
+        reader.readAsText(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          parseWorkbookSmart(wb);
+        } catch (err) {
+          console.error(err);
+          showToast('Не удалось разобрать таблицу');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseWorkbookSmart(wb) {
+      let addedLessons = 0;
+      let addedTasks = 0;
+      let addedSlots = 0;
+
+      for (const sheetName of wb.sheetNames) {
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        if (!rows.length) continue;
+
+        let group422Col = -1;
+        let headerRowIdx = -1;
+        for (let r = 0; r < rows.length; r++) {
+          for (let c = 0; c < rows[r].length; c++) {
+            const cell = String(rows[r][c] || '').trim().toUpperCase();
+            if (cell === 'МБ_422' || cell === 'МБ-422' || cell === '422') {
+              group422Col = c;
+              headerRowIdx = r;
+              break;
+            }
+          }
+          if (group422Col !== -1) break;
+        }
+
+        if (group422Col !== -1) {
+          const dowMap = { 'ПНД': 1, 'ПН': 1, 'ВТР': 2, 'ВТ': 2, 'СРД': 3, 'СР': 3, 'ЧТВ': 4, 'ЧТ': 4, 'ПТН': 5, 'ПТ': 5, 'СБТ': 6, 'СБ': 6 };
+          let currentDow = null;
+          for (let r = headerRowIdx + 1; r < rows.length; r++) {
+            const dVal = String(rows[r][0] || '').trim().toUpperCase();
+            if (dowMap[dVal]) currentDow = dowMap[dVal];
+            const tVal = String(rows[r][1] || '').trim().replace(/\./g, ':');
+            if (currentDow && /\d{1,2}:\d{2}/.test(tVal)) {
+              const [tStart, tEnd] = tVal.split('-').map(x => x.trim());
+              const subj = String(rows[r][group422Col] || '').trim();
+              const teach = String(rows[r][group422Col + 1] || '').trim();
+              const room = String(rows[r][group422Col + 2] || '').trim();
+              if (subj || teach || room) {
+                const exists = state.lessons.some(x => x.dow === currentDow && x.timeStart === tStart && x.subject === subj && x.room === room);
+                if (!exists) {
+                  state.lessons.push({
+                    id: `les-imp-${Date.now()}-${r}`,
+                    group: 'МБ_422',
+                    dow: currentDow,
+                    timeStart: tStart || '',
+                    timeEnd: tEnd || '',
+                    weekType: 'both',
+                    subject: subj,
+                    teacher: teach,
+                    room: room,
+                    dotDate: null
+                  });
+                  addedLessons++;
+                }
+              }
+            }
+          }
+        }
+
+        for (let r = 0; r < rows.length; r++) {
+          const c0 = String(rows[r][0] || '').trim();
+          const c1 = String(rows[r][1] || '').trim();
+          const c2 = String(rows[r][2] || '').trim();
+
+          const isoMatch = parseFlexibleDate(c0, 2026);
+          if (isoMatch && c2 && c0.toUpperCase() !== 'ИТОГО') {
+            const tParts = c1.replace('–', '-').split('-').map(x => x.trim());
+            const existsSlot = state.slots.some(s => s.date === isoMatch && s.title === c2 && s.timeStart === (tParts[0] || ''));
+            if (!existsSlot) {
+              state.slots.push({
+                id: `slot-imp-${Date.now()}-${r}`,
+                date: isoMatch,
+                timeStart: tParts[0] || '',
+                timeEnd: tParts[1] || '',
+                title: c2,
+                sourceTaskId: null,
+                taskTag: String(rows[r][3] || '').trim(),
+                note: String(rows[r][4] || '').trim(),
+                deadline: String(rows[r][5] || '').trim(),
+                hours: parseHoursValue(rows[r][6]),
+                status: String(rows[r][7] || 'Не начато').trim() || 'Не начато'
+              });
+              addedSlots++;
+            }
+          } else if (/^\d+$/.test(c0) && c1) {
+            const num = Number(c0);
+            const existsTask = state.tasks.some(t => normalizeTitleForMatch(t.title) === normalizeTitleForMatch(c1));
+            if (!existsTask) {
+              state.tasks.push({
+                id: `task-imp-${Date.now()}-${num}`,
+                num: state.tasks.length + 1,
+                title: c1,
+                plan: 'Учебный план',
+                deadline: c2,
+                readyDate: String(rows[r][3] || '').trim(),
+                hours: parseHoursValue(rows[r][4]),
+                daysLabel: String(rows[r][5] || '').trim(),
+                status: String(rows[r][6] || 'Не начато').trim() || 'Не начато'
+              });
+              addedTasks++;
+            }
+          }
+        }
+      }
+
+      saveState(true);
+      showToast(`Импортировано: пар +${addedLessons}, задач +${addedTasks}, слотов +${addedSlots}`);
+    }
+
+    function importStructuredData(data) {
+      if (Array.isArray(data.tasks)) {
+        data.tasks.forEach(t => {
+          if (!state.tasks.some(x => normalizeTitleForMatch(x.title) === normalizeTitleForMatch(t.title))) {
+            state.tasks.push(Object.assign({
+              id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              num: state.tasks.length + 1,
+              plan: 'Учебный план',
+              status: 'Не начато',
+              hours: 0
+            }, t));
+          }
+        });
+      }
+      if (Array.isArray(data.slots)) {
+        data.slots.forEach(s => {
+          if (!state.slots.some(x => x.date === s.date && x.title === s.title && x.timeStart === s.timeStart)) {
+            state.slots.push(Object.assign({
+              id: `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              status: 'Не начато',
+              hours: 0
+            }, s));
+          }
+        });
+      }
+      if (Array.isArray(data.lessons)) {
+        data.lessons.filter(l => (l.group || 'МБ_422') === 'МБ_422').forEach(l => {
+          state.lessons.push(Object.assign({
+            id: `les-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            group: 'МБ_422'
+          }, l));
+        });
+      }
+      saveState(true);
+      showToast('Данные из JSON загружены');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify({
+        group: 'МБ_422',
+        userName: state.userName,
+        lessons: state.lessons,
+        tasks: state.tasks,
+        slots: state.slots
+      }, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'plan-i-den-mb422.json');
+    }
+
+    function exportExcelWorkbook() {
+      const wb = XLSX.utils.book_new();
+      const tasksRows = [['№', 'Задача', 'План', 'Дедлайн', 'Готово по плану', 'Часы (план)', 'Дни в плане', 'Статус']];
+      state.tasks.forEach(t => tasksRows.push([t.num, t.title, t.plan, t.deadline, t.readyDate, t.hours, t.daysLabel, t.status]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tasksRows), 'Задачи');
+
+      const slotsRows = [['Дата', 'Начало', 'Окончание', 'Название слота', 'Привязка', 'Часы', 'Дедлайн', 'Статус']];
+      state.slots.forEach(s => slotsRows.push([s.date, s.timeStart, s.timeEnd, s.title, s.taskTag, s.hours, s.deadline, s.status]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(slotsRows), 'Расписание');
+
+      const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      downloadBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'plan-i-den-mb422.xlsx');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function runDistributionAudit(autoFix = false) {
+      if (autoFix) {
+        syncTaskNumbersAndSlots(true);
+      }
+      const lines = [];
+      lines.push(`Группа: МБ_422 (единственная активная группа)`);
+      lines.push(`Задач: ${state.tasks.length} · Слотов: ${state.slots.length} · Пар в сетке: ${state.lessons.length}`);
+
+      state.tasks.forEach(t => {
+        const rel = state.slots.filter(s => s.sourceTaskId === t.id);
+        const sumH = rel.reduce((acc, s) => acc + parseHoursValue(s.hours), 0);
+        const planH = parseHoursValue(t.hours);
+        if (planH > 0 && Math.abs(sumH - planH) > 0.05) {
+          lines.push(`• №${t.num} «${t.title.slice(0, 36)}»: слотов на ${round1(sumH)} ч из ${round1(planH)} ч`);
+        }
+      });
+
+      const unlinked = state.slots.filter(s => !s.sourceTaskId);
+      if (unlinked.length) {
+        lines.push(`• Слотов без жёсткой привязки к задаче: ${unlinked.length}`);
+      }
+      if (lines.length === 2) {
+        lines.push('• Расхождений по часам и связям не обнаружено.');
+      }
+
+      state.lastAuditReport = lines.join('
+');
+      saveState(autoFix);
+      showToast(autoFix ? 'Автопривязка и сверка выполнены' : 'Проверка распределения готова');
+    }
+
+    function undoStep() {
+      if (!state.undoStack.length) return;
+      const currentSnap = JSON.stringify({
+        selectedDate: state.selectedDate,
+        dayViewDate: state.dayViewDate,
+        theme: state.theme,
+        refLowerMonday: state.refLowerMonday,
+        userName: state.userName,
+        selectedGroup: 'МБ_422',
+        groups: ['МБ_422'],
+        taskPlanFilter: state.taskPlanFilter,
+        customPlans: state.customPlans,
+        taskStatusFilter: state.taskStatusFilter,
+        taskSortMode: state.taskSortMode,
+        lessons: state.lessons,
+        tasks: state.tasks,
+        slots: state.slots,
+        focusNote: state.focusNote
+      });
+      state.redoStack.push(currentSnap);
+      const prev = JSON.parse(state.undoStack.pop());
+      Object.assign(state, prev);
+      saveState(false);
+      showToast('Шаг отменён');
+    }
+
+    function redoStep() {
+      if (!state.redoStack.length) return;
+      const currentSnap = JSON.stringify({
+        selectedDate: state.selectedDate,
+        dayViewDate: state.dayViewDate,
+        theme: state.theme,
+        refLowerMonday: state.refLowerMonday,
+        userName: state.userName,
+        selectedGroup: 'МБ_422',
+        groups: ['МБ_422'],
+        taskPlanFilter: state.taskPlanFilter,
+        customPlans: state.customPlans,
+        taskStatusFilter: state.taskStatusFilter,
+        taskSortMode: state.taskSortMode,
+        lessons: state.lessons,
+        tasks: state.tasks,
+        slots: state.slots,
+        focusNote: state.focusNote
+      });
+      state.undoStack.push(currentSnap);
+      const next = JSON.parse(state.redoStack.pop());
+      Object.assign(state, next);
+      saveState(false);
+      showToast('Шаг возвращён');
+    }
+
+    function clearScheduleData() {
+      state.lastClearedBackup = { lessons: [...state.lessons], tasks: [...state.tasks], slots: [...state.slots] };
+      state.lessons = [];
+      saveState(true);
+      showToast('Расписание очищено');
+    }
+
+    function clearTasksAndSlotsData() {
+      state.lastClearedBackup = { lessons: [...state.lessons], tasks: [...state.tasks], slots: [...state.slots] };
+      state.tasks = [];
+      state.slots = [];
+      saveState(true);
+      showToast('Задачи и слоты очищены');
+    }
+
+    function restoreClearedBackup() {
+      if (!state.lastClearedBackup) return;
+      state.lessons = state.lastClearedBackup.lessons || [];
+      state.tasks = state.lastClearedBackup.tasks || [];
+      state.slots = state.lastClearedBackup.slots || [];
+      state.lastClearedBackup = null;
+      saveState(true);
+      showToast('Данные восстановлены');
+    }
+
+    function fullResetApp() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = buildSeedState();
+      saveState(false);
+      showToast('Выполнен сброс к исходным данным МБ_422');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/
+/g, ' ');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
